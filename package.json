@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
-    "ai": "^7.1.5",
     "bcryptjs": "^3.0.3",
     "jose": "^6.3.1",
     "lucide-react": "^1.91.0",

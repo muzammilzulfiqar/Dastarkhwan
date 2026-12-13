@@ -23,7 +23,6 @@ export type Recipe = {
   source: string;
   rating: number;
   isFavorite: boolean;
-  photoId: string | null;
   timesCooked: number;
   lastCookedAt: string | null;
   createdAt: string;
@@ -86,7 +85,6 @@ export function rowToRecipe(r: any): Recipe {
     source: r.source ?? "",
     rating: r.rating ?? 0,
     isFavorite: !!r.is_favorite,
-    photoId: r.photo_id ?? null,
     timesCooked: r.times_cooked ?? 0,
     lastCookedAt: r.last_cooked_at ? new Date(r.last_cooked_at).toISOString() : null,
     createdAt: new Date(r.created_at).toISOString(),

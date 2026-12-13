@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookHeart, Sparkles, Users, NotebookPen, Camera, Search } from "lucide-react";
+import { BookHeart, Users, NotebookPen, Search, Heart, Calculator } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { getUser } from "@/lib/auth";
 
@@ -10,8 +10,8 @@ export default async function Home() {
 
   const features = [
     { icon: NotebookPen, title: "Ingredients & steps", text: "Write every recipe neatly — ingredients, step-by-step method and your secret notes." },
-    { icon: Sparkles, title: "AI serving magic", text: "Recipe for 4 but cooking for 8? AI recalculates every ingredient smartly, spices included." },
-    { icon: Camera, title: "Photos", text: "Add a picture of your dish so every recipe looks as good as it tastes." },
+    { icon: Calculator, title: "Any number of people", text: "Recipe for 4 but cooking for 8? Change the number and every ingredient is recalculated." },
+    { icon: Heart, title: "Favourites & ratings", text: "Star your best dishes and keep track of how often you cook them." },
     { icon: Search, title: "Find anything", text: "Search, filter by category, and keep your favourites one tap away." },
   ];
 
@@ -30,7 +30,7 @@ export default async function Home() {
           </h1>
           <p className="mt-4 text-lg text-ink/75">
             Dastarkhwan is a cosy place to save your recipes — from ammi ki biryani to your favourite cake —
-            with ingredients, steps, notes and a little AI help to cook for any number of people.
+            with ingredients, steps and notes — and quantities that adjust for any number of people.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/signup" className="btn-primary px-7 py-3 text-base">Create free account</Link>
@@ -51,8 +51,8 @@ export default async function Home() {
               {[
                 ["1 kg", "2 kg", "chicken"],
                 ["4", "8", "tomatoes"],
-                ["1 tbsp", "1 1/2 tbsp", "red chilli powder"],
-                ["1/2 cup", "3/4 cup", "oil"],
+                ["1 tbsp", "2 tbsp", "red chilli powder"],
+                ["1/2 cup", "1 cup", "oil"],
               ].map(([a, b, n]) => (
                 <li key={n} className="flex items-center justify-between rounded-2xl bg-blush-50 px-3 py-2">
                   <span className="capitalize">{n}</span>
@@ -64,7 +64,7 @@ export default async function Home() {
               ))}
             </ul>
             <p className="mt-3 flex items-center gap-1.5 text-xs text-mauve-700">
-              <Sparkles className="h-3.5 w-3.5" /> Spices scaled a little less — taste and adjust.
+              <Heart className="h-3.5 w-3.5" /> Taste and adjust salt &amp; spices when cooking for more.
             </p>
           </div>
         </div>

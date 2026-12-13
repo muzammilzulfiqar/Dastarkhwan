@@ -30,20 +30,9 @@ const recipeSchema = z.object({
   source: z.string().max(300).default(""),
   rating: z.coerce.number().int().min(0).max(5).default(0),
   isFavorite: z.boolean().default(false),
-  // data URL of a new photo, "keep" to keep existing, "" to remove
-  photo: z.string().max(3_500_000).default("keep"),
 });
 
 export type SaveResult = { error?: string } | undefined;
-
-async function savePhoto(userId: string, dataUrl: string): Promise<string | null> {
-  const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-  if (!m) return null;
-  const sql = await db();
-  const id = newId("p_");
-  await sql`INSERT INTO photos (id, user_id, mime, data) VALUES (${id}, ${userId}, ${m[1]}, ${m[2]})`;
-  return id;
-}
 
 export async function saveRecipe(recipeId: string | null, input: unknown): Promise<SaveResult> {
   const user = await requireUser();
@@ -62,36 +51,26 @@ export async function saveRecipe(recipeId: string | null, input: unknown): Promi
   let id = recipeId;
 
   try {
-    let photoId: string | null | undefined = undefined; // undefined = keep
-    if (r.photo && r.photo !== "keep") photoId = await savePhoto(user.id, r.photo);
-    else if (r.photo === "") photoId = null;
-
     if (id) {
-      const existing = await sql`SELECT photo_id FROM recipes WHERE id = ${id} AND user_id = ${user.id}`;
-      if (!existing.length) return { error: "Recipe not found." };
-      const oldPhoto = existing[0].photo_id as string | null;
-      const finalPhoto = photoId === undefined ? oldPhoto : photoId;
-      await sql`UPDATE recipes SET
+      const updated = await sql`UPDATE recipes SET
         title = ${r.title}, description = ${r.description}, category = ${r.category},
         cuisine = ${r.cuisine}, difficulty = ${r.difficulty}, prep_minutes = ${r.prepMinutes},
         cook_minutes = ${r.cookMinutes}, servings = ${r.servings},
         ingredients = ${JSON.stringify(ingredients)}::jsonb, steps = ${JSON.stringify(steps)}::jsonb,
         notes = ${r.notes}, tags = ${JSON.stringify(tags)}::jsonb, source = ${r.source},
-        rating = ${r.rating}, is_favorite = ${r.isFavorite}, photo_id = ${finalPhoto},
-        updated_at = now()
-        WHERE id = ${id} AND user_id = ${user.id}`;
-      if (oldPhoto && oldPhoto !== finalPhoto) {
-        await sql`DELETE FROM photos WHERE id = ${oldPhoto} AND user_id = ${user.id}`;
-      }
+        rating = ${r.rating}, is_favorite = ${r.isFavorite}, updated_at = now()
+        WHERE id = ${id} AND user_id = ${user.id}
+        RETURNING id`;
+      if (!updated.length) return { error: "Recipe not found." };
     } else {
       id = newId("r_");
       await sql`INSERT INTO recipes (id, user_id, title, description, category, cuisine, difficulty,
         prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating,
-        is_favorite, photo_id)
+        is_favorite)
         VALUES (${id}, ${user.id}, ${r.title}, ${r.description}, ${r.category}, ${r.cuisine},
         ${r.difficulty}, ${r.prepMinutes}, ${r.cookMinutes}, ${r.servings},
         ${JSON.stringify(ingredients)}::jsonb, ${JSON.stringify(steps)}::jsonb, ${r.notes},
-        ${JSON.stringify(tags)}::jsonb, ${r.source}, ${r.rating}, ${r.isFavorite}, ${photoId ?? null})`;
+        ${JSON.stringify(tags)}::jsonb, ${r.source}, ${r.rating}, ${r.isFavorite})`;
     }
   } catch (e) {
     console.error(e);
@@ -105,9 +84,7 @@ export async function saveRecipe(recipeId: string | null, input: unknown): Promi
 export async function deleteRecipe(recipeId: string) {
   const user = await requireUser();
   const sql = await db();
-  const rows = await sql`DELETE FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id} RETURNING photo_id`;
-  const photo = rows[0]?.photo_id;
-  if (photo) await sql`DELETE FROM photos WHERE id = ${photo} AND user_id = ${user.id}`;
+  await sql`DELETE FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id}`;
   revalidatePath("/recipes");
   redirect("/recipes");
 }
@@ -152,9 +129,9 @@ export async function saveScaledCopy(recipeId: string, servings: number, ingredi
   const sql = await db();
   const id = newId("r_");
   const rows = await sql`INSERT INTO recipes (id, user_id, title, description, category, cuisine, difficulty,
-      prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating, is_favorite, photo_id)
+      prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating, is_favorite)
     SELECT ${id}, user_id, title || ' (' || ${people}::text || ' people)', description, category, cuisine, difficulty,
-      prep_minutes, cook_minutes, ${people}, ${JSON.stringify(ings)}::jsonb, steps, notes, tags, source, rating, false, NULL
+      prep_minutes, cook_minutes, ${people}, ${JSON.stringify(ings)}::jsonb, steps, notes, tags, source, rating, false
     FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id}
     RETURNING id`;
   if (!rows.length) return { error: "Recipe not found" };

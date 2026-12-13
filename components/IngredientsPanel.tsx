@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Minus, Plus, Sparkles, Loader2, RotateCcw, Copy, Check, Save, Lightbulb } from "lucide-react";
+import { Minus, Plus, Loader2, RotateCcw, Copy, Check, Save, Info } from "lucide-react";
 import type { Ingredient, Recipe } from "@/lib/types";
 import { scaleIngredientsMath } from "@/lib/scale";
 import { saveScaledCopy } from "@/app/actions/recipes";
-
-type AiResult = { servings: number; ingredients: Ingredient[]; tips: string[]; source: "ai" | "math" };
 
 function fmt(i: Ingredient) {
   return [i.quantity, i.unit].filter(Boolean).join(" ");
@@ -14,9 +12,6 @@ function fmt(i: Ingredient) {
 
 export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
   const [people, setPeople] = useState(recipe.servings);
-  const [ai, setAi] = useState<AiResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
   const [saving, startSaving] = useTransition();
@@ -25,33 +20,12 @@ export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
     () => scaleIngredientsMath(recipe.ingredients, recipe.servings, people),
     [recipe.ingredients, recipe.servings, people]
   );
-  const showingAi = ai && ai.servings === people;
-  const list = showingAi ? ai.ingredients : people === recipe.servings ? recipe.ingredients : scaledMath;
+  const list = people === recipe.servings ? recipe.ingredients : scaledMath;
   const changed = people !== recipe.servings;
 
   const setP = (n: number) => {
     const v = Math.max(1, Math.min(500, Math.round(n) || 1));
     setPeople(v);
-    setError(null);
-  };
-
-  const runAi = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/scale", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipeId: recipe.id, servings: people }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed");
-      setAi({ servings: people, ingredients: data.ingredients, tips: data.tips ?? [], source: data.source });
-    } catch (e) {
-      setError((e as Error).message || "Could not reach AI. Please try again.");
-    } finally {
-      setLoading(false);
-    }
   };
 
   const copy = async () => {
@@ -93,7 +67,7 @@ export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
           <button onClick={() => setP(people + 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blush-600 shadow-sm ring-1 ring-blush-100 active:scale-95" aria-label="More people"><Plus className="h-4 w-4" /></button>
           <span className="text-sm font-semibold text-ink/60">people</span>
           {changed && (
-            <button onClick={() => { setPeople(recipe.servings); setAi(null); }} className="ml-auto rounded-full p-2 text-blush-500 hover:bg-white" aria-label="Reset" title={`Back to ${recipe.servings}`}>
+            <button onClick={() => setPeople(recipe.servings)} className="ml-auto rounded-full p-2 text-blush-500 hover:bg-white" aria-label="Reset" title={`Back to ${recipe.servings}`}>
               <RotateCcw className="h-4 w-4" />
             </button>
           )}
@@ -105,33 +79,18 @@ export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
         </div>
 
         {changed && (
-          <div className="mt-3">
-            {!showingAi && (
-              <>
-                <p className="text-xs text-ink/60">
-                  Showing a quick calculation from {recipe.servings} → {people}. For smarter amounts (spices, salt, oil, whole items), ask AI:
-                </p>
-                <button onClick={runAi} disabled={loading} className="btn-primary mt-2 w-full">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  {loading ? "AI is calculating…" : `Scale with AI for ${people} people`}
-                </button>
-              </>
-            )}
-            {showingAi && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="chip bg-white text-mauve-700">
-                  <Sparkles className="h-3 w-3" /> {ai.source === "ai" ? `AI-scaled for ${people}` : `Calculated for ${people}`}
-                </span>
-                <button
-                  onClick={() => startSaving(async () => { await saveScaledCopy(recipe.id, people, ai.ingredients); })}
-                  disabled={saving}
-                  className="btn-outline ml-auto px-3 py-1.5 text-xs"
-                >
-                  {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save as new recipe
-                </button>
-              </div>
-            )}
-            {error && <p className="mt-2 text-xs font-semibold text-blush-700">{error}</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <p className="flex flex-1 items-start gap-1.5 text-xs text-ink/60">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              Recalculated from {recipe.servings} → {people} people. Taste and adjust salt &amp; spices.
+            </p>
+            <button
+              onClick={() => startSaving(async () => { await saveScaledCopy(recipe.id, people, scaledMath); })}
+              disabled={saving}
+              className="btn-outline px-3 py-1.5 text-xs"
+            >
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save as new recipe
+            </button>
           </div>
         )}
       </div>
@@ -169,14 +128,6 @@ export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
         </ul>
       )}
 
-      {showingAi && ai.tips.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-gold-300/25 p-4">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-ink/80"><Lightbulb className="h-4 w-4 text-gold-500" /> Tips for {people} people</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/75">
-            {ai.tips.map((t, i) => <li key={i}>{t}</li>)}
-          </ul>
-        </div>
-      )}
     </section>
   );
 }

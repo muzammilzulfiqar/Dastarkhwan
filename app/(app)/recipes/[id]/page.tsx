@@ -35,16 +35,11 @@ export default async function RecipePage({ params, searchParams }: { params: Pro
       </div>
 
       <div className="card overflow-hidden">
-        <div className="grid md:grid-cols-[1.1fr_1fr]">
-          <div className="relative aspect-[4/3] bg-gradient-to-br from-blush-100 via-blush-50 to-mauve-100 md:aspect-auto md:min-h-80">
-            {r.photoId ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/photo/${r.photoId}`} alt={r.title} className="absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center"><LogoMark className="h-28 w-28 opacity-70" /></div>
-            )}
+        <div className="relative">
+          <div className="pointer-events-none absolute -top-10 -right-10 hidden h-48 w-48 items-center justify-center rounded-full bg-gradient-to-br from-blush-100 to-mauve-100 sm:flex">
+            <LogoMark className="h-24 w-24 opacity-60" />
           </div>
-          <div className="flex flex-col p-6 sm:p-8">
+          <div className="relative flex flex-col p-6 sm:p-8 sm:pr-48">
             <div className="flex flex-wrap gap-2">
               {r.category && <span className="chip">{r.category}</span>}
               {r.cuisine && <span className="chip bg-mauve-100 text-mauve-700"><Globe className="h-3 w-3" /> {r.cuisine}</span>}
@@ -60,7 +55,7 @@ export default async function RecipePage({ params, searchParams }: { params: Pro
             )}
             {r.description && <p className="mt-3 text-ink/70">{r.description}</p>}
 
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+            <div className="mt-5 grid max-w-lg grid-cols-3 gap-2 text-center">
               <div className="rounded-2xl bg-blush-50 p-3">
                 <Clock className="mx-auto h-5 w-5 text-blush-500" />
                 <p className="mt-1 text-xs text-ink/55">Prep</p>

@@ -53,7 +53,7 @@ export function formatQuantity(n: number, unit = ""): string {
   return whole ? `${whole} ${best[1]}` : best[1];
 }
 
-/** Simple proportional scaling — used instantly in the UI and as a fallback if AI is unavailable. */
+/** Proportional scaling of ingredient quantities for a different number of people. */
 export function scaleIngredientsMath(ings: Ingredient[], from: number, to: number): Ingredient[] {
   const factor = to / (from || 1);
   return ings.map((ing) => {

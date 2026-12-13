@@ -48,13 +48,6 @@ async function ensureSchema() {
     password_hash TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
-  await sql`CREATE TABLE IF NOT EXISTS photos (
-    id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    mime TEXT NOT NULL,
-    data TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-  )`;
   await sql`CREATE TABLE IF NOT EXISTS recipes (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -73,7 +66,6 @@ async function ensureSchema() {
     source TEXT NOT NULL DEFAULT '',
     rating INT NOT NULL DEFAULT 0,
     is_favorite BOOLEAN NOT NULL DEFAULT false,
-    photo_id TEXT,
     times_cooked INT NOT NULL DEFAULT 0,
     last_cooked_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

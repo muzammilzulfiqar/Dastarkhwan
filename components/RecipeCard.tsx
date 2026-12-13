@@ -7,22 +7,15 @@ export function RecipeCard({ r }: { r: Recipe }) {
   const total = r.prepMinutes + r.cookMinutes;
   return (
     <Link href={`/recipes/${r.id}`} className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-soft">
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-blush-100 via-blush-50 to-mauve-100">
-        {r.photoId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/photo/${r.photoId}`} alt={r.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <LogoMark className="h-16 w-16 opacity-70" />
-          </div>
-        )}
+      <div className="relative flex h-24 items-center justify-center overflow-hidden bg-gradient-to-br from-blush-100 via-blush-50 to-mauve-100">
+        <LogoMark className="h-14 w-14 opacity-80 transition duration-500 group-hover:scale-110" />
         {r.isFavorite && (
           <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blush-500 shadow">
             <Heart className="h-4 w-4 fill-current" />
           </span>
         )}
         {r.category && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-blush-700 shadow-sm">
+          <span className="absolute bottom-2.5 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-blush-700 shadow-sm">
             {r.category}
           </span>
         )}

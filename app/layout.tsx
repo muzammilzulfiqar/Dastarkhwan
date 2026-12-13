@@ -9,7 +9,7 @@ const urdu = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: "400", variable: 
 
 export const metadata: Metadata = {
   title: { default: "Dastarkhwan — Recipe Diary", template: "%s · Dastarkhwan" },
-  description: "Your personal recipe diary. Save recipes, ingredients, steps and notes — and let AI scale them for any number of people.",
+  description: "Your personal recipe diary. Save recipes, ingredients, steps and notes — and adjust quantities for any number of people.",
   applicationName: "Dastarkhwan",
   appleWebApp: { capable: true, title: "Dastarkhwan", statusBarStyle: "default" },
 };

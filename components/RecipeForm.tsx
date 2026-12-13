@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Camera, Trash2, Plus, ArrowUp, ArrowDown, Loader2, Heart, Star, ClipboardPaste, X, GripVertical,
+  Trash2, Plus, ArrowUp, ArrowDown, Loader2, Heart, Star, ClipboardPaste, X, GripVertical,
 } from "lucide-react";
 import type { Ingredient, Recipe } from "@/lib/types";
 import { CATEGORIES, DIFFICULTIES, UNITS } from "@/lib/types";
@@ -31,26 +31,6 @@ function parseLine(line: string): Ingredient | null {
   }
   const [name, ...noteParts] = rest.split(",");
   return { quantity, unit, name: name.trim(), note: noteParts.join(",").trim(), section: "" };
-}
-
-async function resizeImage(file: File, max = 1100): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    const scale = Math.min(1, max / Math.max(img.width, img.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.82);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -84,11 +64,8 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const [source, setSource] = useState(recipe?.source ?? "");
   const [rating, setRating] = useState(recipe?.rating ?? 0);
   const [fav, setFav] = useState(recipe?.isFavorite ?? false);
-  const [photo, setPhoto] = useState<string>("keep");
-  const [preview, setPreview] = useState<string | null>(recipe?.photoId ? `/api/photo/${recipe.photoId}` : null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const updIng = (i: number, patch: Partial<Ingredient>) =>
     setIngs((list) => list.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -104,17 +81,6 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
     const parts = tagDraft.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
     if (parts.length) setTags((t) => Array.from(new Set([...t, ...parts])));
     setTagDraft("");
-  };
-
-  const onPhoto = async (f?: File) => {
-    if (!f) return;
-    try {
-      const data = await resizeImage(f);
-      setPhoto(data);
-      setPreview(data);
-    } catch {
-      setError("Could not read that photo. Please try another one.");
-    }
   };
 
   const applyPaste = () => {
@@ -138,7 +104,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         steps,
         notes,
         tags: [...tags, ...pendingTags],
-        source, rating, isFavorite: fav, photo,
+        source, rating, isFavorite: fav,
       });
       if (res?.error) {
         setError(res.error);
@@ -152,27 +118,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       {error && <p className="rounded-2xl bg-blush-100 px-4 py-3 text-sm font-semibold text-blush-800">{error}</p>}
 
       <Section title="The basics">
-        <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-          <div>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-blush-200 bg-blush-50 text-blush-400 transition hover:border-blush-400"
-            >
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex flex-col items-center gap-1 text-sm font-bold"><Camera className="h-8 w-8" /> Add photo</span>
-              )}
-            </button>
-            {preview && (
-              <button type="button" onClick={() => { setPhoto(""); setPreview(null); }} className="mt-2 w-full text-xs font-bold text-blush-600 hover:underline">
-                Remove photo
-              </button>
-            )}
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
-          </div>
+        <div>
           <div className="space-y-4">
             <div>
               <label className="label">Recipe name *</label>
