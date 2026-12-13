@@ -12,7 +12,7 @@ export default async function ProfilePage() {
   const [stats] = await sql`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE is_favorite)::int AS favs,
       coalesce(sum(times_cooked), 0)::int AS cooked
-    FROM recipes WHERE user_id = ${user.id}`;
+    FROM dk_recipes WHERE user_id = ${user.id}`;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">

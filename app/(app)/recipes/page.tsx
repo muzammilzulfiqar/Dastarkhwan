@@ -9,7 +9,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
   const user = await requireUser();
   const { welcome } = await searchParams;
   const sql = await db();
-  const rows = await sql`SELECT * FROM recipes WHERE user_id = ${user.id} ORDER BY updated_at DESC`;
+  const rows = await sql`SELECT * FROM dk_recipes WHERE user_id = ${user.id} ORDER BY updated_at DESC`;
   const recipes = rows.map(rowToRecipe);
   const hour = new Date().getUTCHours() + 5; // Pakistan time
   const greet = hour % 24 < 12 ? "Good morning" : hour % 24 < 17 ? "Good afternoon" : "Good evening";

@@ -52,7 +52,7 @@ export async function saveRecipe(recipeId: string | null, input: unknown): Promi
 
   try {
     if (id) {
-      const updated = await sql`UPDATE recipes SET
+      const updated = await sql`UPDATE dk_recipes SET
         title = ${r.title}, description = ${r.description}, category = ${r.category},
         cuisine = ${r.cuisine}, difficulty = ${r.difficulty}, prep_minutes = ${r.prepMinutes},
         cook_minutes = ${r.cookMinutes}, servings = ${r.servings},
@@ -64,7 +64,7 @@ export async function saveRecipe(recipeId: string | null, input: unknown): Promi
       if (!updated.length) return { error: "Recipe not found." };
     } else {
       id = newId("r_");
-      await sql`INSERT INTO recipes (id, user_id, title, description, category, cuisine, difficulty,
+      await sql`INSERT INTO dk_recipes (id, user_id, title, description, category, cuisine, difficulty,
         prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating,
         is_favorite)
         VALUES (${id}, ${user.id}, ${r.title}, ${r.description}, ${r.category}, ${r.cuisine},
@@ -84,7 +84,7 @@ export async function saveRecipe(recipeId: string | null, input: unknown): Promi
 export async function deleteRecipe(recipeId: string) {
   const user = await requireUser();
   const sql = await db();
-  await sql`DELETE FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id}`;
+  await sql`DELETE FROM dk_recipes WHERE id = ${recipeId} AND user_id = ${user.id}`;
   revalidatePath("/recipes");
   redirect("/recipes");
 }
@@ -92,7 +92,7 @@ export async function deleteRecipe(recipeId: string) {
 export async function toggleFavorite(recipeId: string) {
   const user = await requireUser();
   const sql = await db();
-  await sql`UPDATE recipes SET is_favorite = NOT is_favorite WHERE id = ${recipeId} AND user_id = ${user.id}`;
+  await sql`UPDATE dk_recipes SET is_favorite = NOT is_favorite WHERE id = ${recipeId} AND user_id = ${user.id}`;
   revalidatePath("/recipes");
   revalidatePath(`/recipes/${recipeId}`);
 }
@@ -100,7 +100,7 @@ export async function toggleFavorite(recipeId: string) {
 export async function markCooked(recipeId: string) {
   const user = await requireUser();
   const sql = await db();
-  await sql`UPDATE recipes SET times_cooked = times_cooked + 1, last_cooked_at = now()
+  await sql`UPDATE dk_recipes SET times_cooked = times_cooked + 1, last_cooked_at = now()
     WHERE id = ${recipeId} AND user_id = ${user.id}`;
   revalidatePath(`/recipes/${recipeId}`);
   revalidatePath("/recipes");
@@ -110,11 +110,11 @@ export async function duplicateRecipe(recipeId: string) {
   const user = await requireUser();
   const sql = await db();
   const id = newId("r_");
-  const rows = await sql`INSERT INTO recipes (id, user_id, title, description, category, cuisine, difficulty,
+  const rows = await sql`INSERT INTO dk_recipes (id, user_id, title, description, category, cuisine, difficulty,
       prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating, is_favorite)
     SELECT ${id}, user_id, title || ' (copy)', description, category, cuisine, difficulty,
       prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating, false
-    FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id}
+    FROM dk_recipes WHERE id = ${recipeId} AND user_id = ${user.id}
     RETURNING id`;
   if (!rows.length) redirect("/recipes");
   revalidatePath("/recipes");
@@ -128,11 +128,11 @@ export async function saveScaledCopy(recipeId: string, servings: number, ingredi
   const people = z.number().int().min(1).max(500).parse(servings);
   const sql = await db();
   const id = newId("r_");
-  const rows = await sql`INSERT INTO recipes (id, user_id, title, description, category, cuisine, difficulty,
+  const rows = await sql`INSERT INTO dk_recipes (id, user_id, title, description, category, cuisine, difficulty,
       prep_minutes, cook_minutes, servings, ingredients, steps, notes, tags, source, rating, is_favorite)
     SELECT ${id}, user_id, title || ' (' || ${people}::text || ' people)', description, category, cuisine, difficulty,
       prep_minutes, cook_minutes, ${people}, ${JSON.stringify(ings)}::jsonb, steps, notes, tags, source, rating, false
-    FROM recipes WHERE id = ${recipeId} AND user_id = ${user.id}
+    FROM dk_recipes WHERE id = ${recipeId} AND user_id = ${user.id}
     RETURNING id`;
   if (!rows.length) return { error: "Recipe not found" };
   revalidatePath("/recipes");

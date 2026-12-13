@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const user = await requireUser();
   const sql = await db();
-  const rows = await sql`SELECT title FROM recipes WHERE id = ${id} AND user_id = ${user.id}`;
+  const rows = await sql`SELECT title FROM dk_recipes WHERE id = ${id} AND user_id = ${user.id}`;
   return { title: rows[0]?.title ?? "Recipe" };
 }
 
@@ -22,7 +22,7 @@ export default async function RecipePage({ params, searchParams }: { params: Pro
   const { saved } = await searchParams;
   const user = await requireUser();
   const sql = await db();
-  const rows = await sql`SELECT * FROM recipes WHERE id = ${id} AND user_id = ${user.id}`;
+  const rows = await sql`SELECT * FROM dk_recipes WHERE id = ${id} AND user_id = ${user.id}`;
   if (!rows.length) notFound();
   const r = rowToRecipe(rows[0]);
   const isUrl = /^https?:\/\//i.test(r.source);

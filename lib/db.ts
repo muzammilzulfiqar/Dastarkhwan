@@ -40,7 +40,7 @@ function client(): Sql {
 
 async function ensureSchema() {
   const sql = client();
-  await sql`CREATE TABLE IF NOT EXISTS users (
+  await sql`CREATE TABLE IF NOT EXISTS dk_users (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT UNIQUE,
@@ -48,9 +48,9 @@ async function ensureSchema() {
     password_hash TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
-  await sql`CREATE TABLE IF NOT EXISTS recipes (
+  await sql`CREATE TABLE IF NOT EXISTS dk_recipes (
     id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES dk_users(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     category TEXT NOT NULL DEFAULT '',
@@ -71,7 +71,7 @@ async function ensureSchema() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
-  await sql`CREATE INDEX IF NOT EXISTS recipes_user_idx ON recipes(user_id, updated_at DESC)`;
+  await sql`CREATE INDEX IF NOT EXISTS dk_recipes_user_idx ON dk_recipes(user_id, updated_at DESC)`;
 }
 
 /** Returns the SQL tag function, making sure the tables exist first. */

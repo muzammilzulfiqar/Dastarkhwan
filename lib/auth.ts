@@ -52,7 +52,7 @@ export async function getUser(): Promise<SessionUser | null> {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
     const sql = await db();
-    const rows = await sql`SELECT id, name, email, phone FROM users WHERE id = ${payload.sub}`;
+    const rows = await sql`SELECT id, name, email, phone FROM dk_users WHERE id = ${payload.sub}`;
     return (rows[0] as SessionUser) ?? null;
   } catch {
     return null;
