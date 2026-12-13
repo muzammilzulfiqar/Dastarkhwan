@@ -1,14 +1,35 @@
 import Link from "next/link";
-import { Clock, Heart, Users, Star } from "lucide-react";
+import { Clock, Heart, Users, Star, Check } from "lucide-react";
 import type { Recipe } from "@/lib/types";
 import { LogoMark } from "./Logo";
 
-export function RecipeCard({ r }: { r: Recipe }) {
+export function RecipeCard({
+  r,
+  selectable = false,
+  selected = false,
+  onToggle,
+  href,
+}: {
+  r: Recipe;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggle?: () => void;
+  href?: string;
+}) {
   const total = r.prepMinutes + r.cookMinutes;
-  return (
-    <Link href={`/recipes/${r.id}`} className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-soft">
+  const inner = (
+    <>
       <div className="relative flex h-24 items-center justify-center overflow-hidden bg-gradient-to-br from-blush-100 via-blush-50 to-mauve-100">
         <LogoMark className="h-14 w-14 opacity-80 transition duration-500 group-hover:scale-110" />
+        {selectable && (
+          <span
+            className={`absolute top-3 left-3 flex h-7 w-7 items-center justify-center rounded-full ring-2 transition ${
+              selected ? "bg-blush-600 text-white ring-blush-600" : "bg-white/90 text-transparent ring-blush-300"
+            }`}
+          >
+            <Check className="h-4 w-4" />
+          </span>
+        )}
         {r.isFavorite && (
           <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blush-500 shadow">
             <Heart className="h-4 w-4 fill-current" />
@@ -33,6 +54,21 @@ export function RecipeCard({ r }: { r: Recipe }) {
           )}
         </div>
       </div>
+    </>
+  );
+  const cls = `card group block overflow-hidden text-left transition hover:-translate-y-0.5 hover:shadow-soft ${
+    selected ? "ring-4 ring-blush-300" : ""
+  }`;
+  if (selectable) {
+    return (
+      <button type="button" onClick={onToggle} className={cls} aria-pressed={selected}>
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <Link href={href ?? `/recipes/${r.id}`} className={cls}>
+      {inner}
     </Link>
   );
 }

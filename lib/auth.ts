@@ -7,6 +7,14 @@ import { db } from "./db";
 const COOKIE = "dk_session";
 const MAX_AGE = 60 * 60 * 24 * 60; // 60 days
 
+export function secretString() {
+  const s =
+    process.env.AUTH_SECRET ||
+    (process.env.DATABASE_URL ? "dk-" + process.env.DATABASE_URL : "");
+  if (!s) throw new Error("AUTH_SECRET is not set");
+  return s;
+}
+
 function secret() {
   const s =
     process.env.AUTH_SECRET ||

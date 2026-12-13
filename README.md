@@ -10,6 +10,10 @@ A cosy, personal **recipe diary** web app.
 - **Notes**, tags, source, star rating, favourites.
 - **Serving scaler** — recipe written for 4 but cooking for 8? Change the number of people and every ingredient
   quantity is recalculated (with kitchen-friendly fractions). The scaled version can be **saved as a new recipe**.
+- **Sharing** — pick one or many recipes and create a share link, valid for 1 week, 1 month, 1 year or forever,
+  optionally protected by a 6-digit PIN. Recipients see only those recipes (read-only, no account needed).
+  The **Shared** section lists every link with its PIN, views and expiry; change/remove the PIN, renew,
+  or destroy a link at any time without affecting the recipes. Too many wrong PIN tries lock the link for 15 minutes.
 - Search (title, ingredients, tags, notes), category filter, favourites filter, sorting.
 - "I cooked this" log, duplicate, share (WhatsApp-friendly text), print, copy ingredient list.
 - Mobile-first, installable (PWA manifest), soft pink theme.

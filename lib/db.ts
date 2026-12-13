@@ -72,6 +72,20 @@ async function ensureSchema() {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
   await sql`CREATE INDEX IF NOT EXISTS dk_recipes_user_idx ON dk_recipes(user_id, updated_at DESC)`;
+  await sql`CREATE TABLE IF NOT EXISTS dk_shares (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES dk_users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL DEFAULT '',
+    recipe_ids JSONB NOT NULL DEFAULT '[]',
+    pin TEXT,
+    pin_fails INT NOT NULL DEFAULT 0,
+    pin_locked_until TIMESTAMPTZ,
+    duration TEXT NOT NULL DEFAULT 'forever',
+    expires_at TIMESTAMPTZ,
+    views INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS dk_shares_user_idx ON dk_shares(user_id, created_at DESC)`;
 }
 
 /** Returns the SQL tag function, making sure the tables exist first. */

@@ -10,7 +10,7 @@ function fmt(i: Ingredient) {
   return [i.quantity, i.unit].filter(Boolean).join(" ");
 }
 
-export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
+export function IngredientsPanel({ recipe, readOnly = false }: { recipe: Recipe; readOnly?: boolean }) {
   const [people, setPeople] = useState(recipe.servings);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
@@ -84,13 +84,13 @@ export function IngredientsPanel({ recipe }: { recipe: Recipe }) {
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               Recalculated from {recipe.servings} → {people} people. Taste and adjust salt &amp; spices.
             </p>
-            <button
+            {!readOnly && <button
               onClick={() => startSaving(async () => { await saveScaledCopy(recipe.id, people, scaledMath); })}
               disabled={saving}
               className="btn-outline px-3 py-1.5 text-xs"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save as new recipe
-            </button>
+            </button>}
           </div>
         )}
       </div>

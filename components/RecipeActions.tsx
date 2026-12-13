@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Pencil, Heart, CookingPot, Copy, Printer, Trash2, Share2, Loader2, MoreHorizontal } from "lucide-react";
+import { Pencil, Heart, CookingPot, Copy, Printer, Trash2, Share2, Loader2, MoreHorizontal, MessageSquareText } from "lucide-react";
+import { ShareDialog } from "./ShareDialog";
 import type { Recipe } from "@/lib/types";
 import { deleteRecipe, duplicateRecipe, markCooked, toggleFavorite } from "@/app/actions/recipes";
 
@@ -11,6 +12,7 @@ export function RecipeActions({ recipe }: { recipe: Recipe }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [cookedMsg, setCookedMsg] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const run = (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
@@ -52,11 +54,12 @@ export function RecipeActions({ recipe }: { recipe: Recipe }) {
           {spin("cook") ? <Loader2 className="h-4 w-4 animate-spin" /> : <CookingPot className="h-4 w-4" />}
           {cookedMsg ? "Yum! Logged 💕" : "I cooked this"}
         </button>
+        <button onClick={() => setShareOpen(true)} className="btn-outline"><Share2 className="h-4 w-4" /> Share link</button>
         <button onClick={() => setMore((m) => !m)} className="btn-ghost px-3" aria-label="More actions"><MoreHorizontal className="h-5 w-5" /></button>
       </div>
       {more && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={share} className="btn-outline"><Share2 className="h-4 w-4" /> Share</button>
+          <button onClick={share} className="btn-outline"><MessageSquareText className="h-4 w-4" /> Send as text</button>
           <button onClick={() => window.print()} className="btn-outline"><Printer className="h-4 w-4" /> Print</button>
           <button onClick={() => run("dup", () => duplicateRecipe(recipe.id))} className="btn-outline">
             {spin("dup") ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />} Duplicate
@@ -69,6 +72,7 @@ export function RecipeActions({ recipe }: { recipe: Recipe }) {
           </button>
         </div>
       )}
+      {shareOpen && <ShareDialog items={[{ id: recipe.id, title: recipe.title }]} onClose={() => setShareOpen(false)} />}
     </div>
   );
 }
